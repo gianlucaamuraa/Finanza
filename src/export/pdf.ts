@@ -5,6 +5,7 @@ import autoTable, { type RowInput, type Styles } from "jspdf-autotable";
 import { MESI_LUNGHI, monthLabel } from "@/lib/dates";
 import { eur as eurRaw } from "@/lib/money";
 import { breakdown } from "@/lib/monthly";
+import { paydayDay } from "@/lib/period";
 import { separateNames, separateOf, type Report } from "./model";
 
 type RGB = [number, number, number];
@@ -202,7 +203,7 @@ export async function buildPdf(r: Report): Promise<Blob> {
 
   // Glossario
   h1("Come leggere i dati");
-  para(`Nell'app il mese va da uno stipendio al successivo, non dal primo all'ultimo giorno del calendario. Il tuo stipendio arriva il giorno ${r.payday}.`);
+  para(`Nell'app il mese va da uno stipendio al successivo, non dal primo all'ultimo giorno del calendario. Il tuo stipendio arriva il giorno ${paydayDay(r.payday)}.`);
   table(["Termine", "Significato"], [
     ["Ripartizione", "Come dividi lo stipendio tra i conti appena arriva."],
     ["Quota giornaliera", "Soldi ancora disponibili sui conti di spesa, divisi per i giorni che mancano al prossimo stipendio."],

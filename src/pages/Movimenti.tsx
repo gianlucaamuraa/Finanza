@@ -6,7 +6,7 @@ import type { Account, Category, Investment, PeriodData, Planned } from "@/api";
 import { combine, useAccounts, useBalances, useBase, useCategories, useInvestments, usePeriod, usePlanned, useSpent } from "@/hooks";
 import { clampDay } from "@/lib/view";
 import { addDays, addMonths, dayLabelLong, diffDays, isMonth, monthLabel, type Month } from "@/lib/dates";
-import { periodRange } from "@/lib/period";
+import { periodRange, type Payday } from "@/lib/period";
 import { plannedInfo } from "@/lib/calc";
 import { allocationProposal } from "@/lib/monthly";
 import { eur, parseAmount, sum, toInput } from "@/lib/money";
@@ -83,7 +83,7 @@ type Acc = Account;
 type Opt = { id: number; name: string; icon: string; color: string };
 
 function Stipendio({ period, payday, current, data, accounts, opts, planned, investments }: {
-  period: Month; payday: number; current: Month; data: PeriodData; accounts: Acc[]; opts: Opt[]; planned: Planned[]; investments: Investment[];
+  period: Month; payday: Payday; current: Month; data: PeriodData; accounts: Acc[]; opts: Opt[]; planned: Planned[]; investments: Investment[];
 }) {
   const plannedById = new Map(planned.map((p) => [p.id, p]));
   // spese collegabili: quelle con una rata in questo mese, più quelle già collegate
@@ -239,7 +239,7 @@ const KIND_LABEL: Record<string, string> = {
 function Uscite({
   period, payday, today, data, accById, contoParam, opts, categories, planned, defaultDate,
 }: {
-  period: Month; payday: number; today: string; data: PeriodData; accById: Map<number, Acc>; contoParam?: string; opts: Opt[];
+  period: Month; payday: Payday; today: string; data: PeriodData; accById: Map<number, Acc>; contoParam?: string; opts: Opt[];
   categories: Category[]; planned: { id: number; name: string }[]; defaultDate: string;
 }) {
   // Se il mese è in corso, confronto con lo stesso numero di giorni del mese precedente

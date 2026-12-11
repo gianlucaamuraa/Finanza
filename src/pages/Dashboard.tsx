@@ -98,7 +98,7 @@ export default function Dashboard() {
               title="Stipendio e quota"
               content={<PaydayForm payday={payday} accounts={activeAccounts.map((a) => ({ id: a.id, name: a.name, icon: a.icon, color: a.color, includeInQuota: a.includeInQuota }))} />}
             >
-              Stipendio il {payday} <Pencil size={13} />
+              Stipendio {dayLabel(period.range.nextPayday)} <Pencil size={13} />
             </SheetTrigger>
         </>}>
           <div className="daily">
@@ -121,7 +121,7 @@ export default function Dashboard() {
             <span>Prossimo {dayLabel(period.range.nextPayday)}</span>
           </div>
           {quotaIds.size === 0 ? (
-            <div className="hint"><CircleAlert size={16} />Scegli i conti da considerare toccando “Stipendio il {payday}”.</div>
+            <div className="hint"><CircleAlert size={16} />Scegli i conti da considerare toccando “Stipendio {dayLabel(period.range.nextPayday)}”.</div>
           ) : budget === 0 ? (
             <div className="hint"><CircleAlert size={16} />Inserisci la ripartizione dello stipendio in Movimenti per calcolare la quota.</div>
           ) : q.available < 0 ? (

@@ -26,11 +26,11 @@ App web personale e responsive per gestire le proprie finanze. Si usa dal telefo
 - **Spese prevedibili**: importo, mese di inizio e mese di fine. La rata mensile viene calcolata in automatico.
   - card *Versamenti mese per mese*: toccando un mese vedi su quali conti le rate sono state versate e su quali andranno versate (conto predefinito della spesa, o scelto quando segni la rata come versata).
 - **Lungo termine (PAC)**: versamenti mese per mese e anno per anno, mesi futuri pianificati, collegamento opzionale a un conto.
-- **Impostazioni**: conti e contanti, categorie, giorno dello stipendio, conti che contano per la quota.
+- **Impostazioni**: conti e contanti, categorie, date degli stipendi (scelte dal calendario), conti che contano per la quota.
   - *Storico modifiche*: ogni aggiunta, modifica o cancellazione viene salvata; "Annulla" rimette i dati com'erano.
   - *Aspetto*: tema automatico (come il telefono), chiaro o scuro.
 
-Il mese va da uno stipendio al successivo. Se lo stipendio arriva dal giorno 15 in poi, apre il mese successivo: lo stipendio del 27 ottobre apre "Novembre".
+Il mese va da uno stipendio al successivo. Se lo stipendio arriva dal giorno 15 in poi, apre il mese successivo: lo stipendio del 27 ottobre apre "Novembre". Se un mese lo stipendio arriva in un giorno diverso, in "Stipendio e quota" scegli dal calendario la data dell'ultimo e del prossimo stipendio: dal prossimo in poi vale quel giorno del mese.
 
 ## Configurazione (una volta sola)
 

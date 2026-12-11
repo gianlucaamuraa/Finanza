@@ -64,4 +64,6 @@ grant select, insert, update, delete on public.history to authenticated;
 grant usage, select on sequence public.history_id_seq to authenticated;
 
 -- 6. Le spese mostrate a parte prima di questo aggiornamento restano com'erano.
+-- 7. Date degli stipendi scelte dal calendario (es. prossimo stipendio il 18 gennaio)
+alter table public.settings add column if not exists payday_anchors jsonb not null default '[]'::jsonb;
 -- Fine.

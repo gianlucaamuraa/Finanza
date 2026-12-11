@@ -1,8 +1,8 @@
 import { useState } from "react";
 import * as A from "@/api";
 import { ACCOUNT_COLORS, ACCOUNT_ICONS, CATEGORY_ICONS, PLANNED_ICONS } from "@/lib/icon-keys";
-import { MESI_LUNGHI, addMonths, isDay, monthLabel, type Month } from "@/lib/dates";
-import { periodOf } from "@/lib/period";
+import { MESI_LUNGHI, addDays, addMonths, dayLabelLong, diffDays, isDay, monthLabel, today as todayFn, type Month } from "@/lib/dates";
+import { MAX_PERIOD_DAYS, checkPaydays, periodOf, periodRange, periodStart, type Payday } from "@/lib/period";
 import { useNavigate } from "react-router";
 import { useSheetClose } from "./Sheet";
 import { eur, parseAmount, toInput } from "@/lib/money";
@@ -69,7 +69,7 @@ function IconPicker({ name, icons, defaultValue, labels }: { name: string; icons
 // ---------- Entrata ----------
 
 export function IncomeForm({ period, payday, defaultDate, initial }: {
-  period: Month; payday: number; defaultDate: string; initial?: { id: number; date: string; description: string; amount: number };
+  period: Month; payday: Payday; defaultDate: string; initial?: { id: number; date: string; description: string; amount: number };
 }) {
   const close = useSheetClose();
   const navigate = useNavigate();
@@ -521,13 +521,36 @@ export function CategoryForm({ initial }: { initial?: { id: number; name: string
 
 // ---------- Impostazioni stipendio/quota ----------
 
-export function PaydayForm({ payday, accounts }: { payday: number; accounts: (AccountOpt & { includeInQuota: boolean })[] }) {
+export function PaydayForm({ payday, accounts }: { payday: Payday; accounts: (AccountOpt & { includeInQuota: boolean })[] }) {
+  const today = todayFn();
+  const current = periodOf(today, payday);
+  const range = periodRange(current, payday);
+  const [last, setLast] = useState(range.start);
+  const [next, setNext] = useState(range.nextPayday);
+  const prevStart = periodStart(addMonths(current, -1), payday);
+  const ok = isDay(last) && isDay(next);
+  const err = ok ? checkPaydays(payday, current, today, last, next) : null;
   return (
     <ActionForm action={A.saveSettings}>
       <Hidden name="quotaForm" value="1" />
-      <Field label="Lo stipendio arriva il giorno" htmlFor="payday">
-        <input id="payday" name="payday" type="number" min={1} max={31} inputMode="numeric" className="input" defaultValue={payday} required />
-      </Field>
+      <div className="field-row">
+        <Field label="Ultimo stipendio" htmlFor="lastPayday">
+          <input id="lastPayday" name="lastPayday" type="date" className="input" value={last} min={addDays(prevStart, 1)} max={today}
+            onChange={(e) => setLast(e.target.value)} required />
+        </Field>
+        <Field label="Prossimo stipendio" htmlFor="nextPayday">
+          <input id="nextPayday" name="nextPayday" type="date" className="input" value={next} min={addDays(today, 1)}
+            max={isDay(last) ? addDays(last, MAX_PERIOD_DAYS) : undefined} onChange={(e) => setNext(e.target.value)} required />
+        </Field>
+      </div>
+      {err ? (
+        <p className="form-error">{err}</p>
+      ) : ok && (
+        <p className="note">
+          Il mese di {monthLabel(current)} va dal {dayLabelLong(last)} al {dayLabelLong(addDays(next, -1))} ({diffDays(today, next)} {diffDays(today, next) === 1 ? "giorno" : "giorni"} al prossimo stipendio).
+          Dopo il {dayLabelLong(next)}, lo stipendio è previsto il giorno {Number(next.slice(8, 10))} di ogni mese.
+        </p>
+      )}
       <div className="field">
         <span className="label">Conti da considerare per la quota giornaliera</span>
         <div className="check-list">
@@ -542,7 +565,6 @@ export function PaydayForm({ payday, accounts }: { payday: number; accounts: (Ac
       </div>
       <p className="note">
         Quota giornaliera = quanto resta da spendere sui conti selezionati (ripartito nel mese meno le uscite) ÷ giorni che mancano al prossimo stipendio.
-        Con lo stipendio dal giorno 15 in poi, l&apos;accredito apre il mese successivo (es. 27 ottobre → Novembre).
       </p>
       <Submit />
     </ActionForm>

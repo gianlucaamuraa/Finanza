@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { MESI, addMonths, dayLabel, monthLabel, type Month } from "@/lib/dates";
-import { periodRange } from "@/lib/period";
+import { periodRange, type Payday } from "@/lib/period";
 import { eur } from "@/lib/money";
 import { friendlyError } from "@/api";
 
@@ -26,7 +26,7 @@ export function MonthBars({ cells }: { cells: BarCell[] }) {
   );
 }
 
-export function MonthNav({ period, payday, hrefFor }: { period: Month; payday: number; hrefFor: (m: Month) => string }) {
+export function MonthNav({ period, payday, hrefFor }: { period: Month; payday: Payday; hrefFor: (m: Month) => string }) {
   const r = periodRange(period, payday);
   return (
     <div className="monthbar">

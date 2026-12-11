@@ -18,6 +18,7 @@ create table if not exists public.settings (
   id integer primary key default 1,
   payday integer not null default 27
 );
+alter table public.settings add column if not exists payday_anchors jsonb not null default '[]'::jsonb;
 
 create table if not exists public.accounts (
   id serial primary key,

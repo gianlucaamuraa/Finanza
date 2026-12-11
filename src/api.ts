@@ -3,8 +3,8 @@
 
 import { sb } from "./supabase";
 import { queryClient } from "./queryClient";
-import { periodRange } from "./lib/period";
-import { addMonths, daysInMonth, isDay, isMonth, monthIndex, type Month } from "./lib/dates";
+import { checkPaydays, cleanAnchors, periodOf, periodRange, withPaydays, type Payday, type PaySchedule } from "./lib/period";
+import { addMonths, daysInMonth, isDay, isMonth, monthIndex, today as todayFn, type Month } from "./lib/dates";
 import { parseAmount } from "./lib/money";
 import { equalSplit, plannedAmount, type Installment, type LinkedAllocations } from "./lib/calc";
 import { ACCOUNT_COLORS, ACCOUNT_ICONS, CATEGORY_ICONS, PLANNED_ICONS } from "./lib/icon-keys";
@@ -84,9 +84,9 @@ const DEFAULT_CATEGORIES: [string, string][] = [
 ];
 
 /** Impostazioni dell'utente; al primo accesso crea impostazioni, categorie e conti di partenza. */
-export async function getSettings(): Promise<{ payday: number }> {
-  const rows = await q<Row[]>(sb().from("settings").select("payday").limit(1));
-  if (rows.length) return { payday: n(rows[0].payday) };
+export async function getSettings(): Promise<{ payday: PaySchedule }> {
+  const rows = await q<Row[]>(sb().from("settings").select("*").limit(1));
+  if (rows.length) return { payday: { day: n(rows[0].payday), anchors: cleanAnchors(rows[0].payday_anchors) } };
   // primo accesso
   await q(sb().from("settings").insert({ payday: 27 }));
   const cats = await q<Row[]>(sb().from("categories").select("id").limit(1));
@@ -99,7 +99,7 @@ export async function getSettings(): Promise<{ payday: number }> {
     ]));
   // le altre letture potrebbero essere partite prima della creazione dei dati iniziali
   void queryClient.invalidateQueries({ predicate: (x) => x.queryKey[0] !== "settings" });
-  return { payday: 27 };
+  return { payday: { day: 27, anchors: [] } };
 }
 
 export async function getAccounts(): Promise<Account[]> {
@@ -112,7 +112,7 @@ export async function getCategories(): Promise<Category[]> {
   return rows.map(toCategory);
 }
 
-export async function getPeriod(period: Month, payday: number) {
+export async function getPeriod(period: Month, payday: Payday) {
   const range = periodRange(period, payday);
   const [inc, alloc, exp] = await Promise.all([
     q<Row[]>(sb().from("incomes").select("*").eq("period", period).order("date").order("id")),
@@ -481,11 +481,21 @@ export const deleteCategory = (id: number) => remove("categories", id);
 
 // Impostazioni
 export const saveSettings = (fd: FormData) => run(async () => {
-  const payday = Number(str(fd, "payday"));
-  if (!Number.isInteger(payday) || payday < 1 || payday > 31) throw new InputError("Giorno non valido (1–31)");
+  const last = str(fd, "lastPayday"), next = str(fd, "nextPayday");
+  if (!isDay(last) || !isDay(next)) throw new InputError("Scegli le date degli stipendi dal calendario");
+  const { payday } = await getSettings();
+  const today = todayFn();
+  const current = periodOf(today, payday);
+  const err = checkPaydays(payday, current, today, last, next);
+  if (err) throw new InputError(err);
+  const anchors = withPaydays(payday, current, last, next).anchors;
   const { data: u } = await sb().auth.getUser();
   if (!u.user) throw new InputError("Sessione scaduta: esci e rientra");
-  await q(sb().from("settings").upsert({ user_id: u.user.id, payday }, { onConflict: "user_id" }));
+  const { error } = await sb().from("settings").upsert({ user_id: u.user.id, payday: payday.day, payday_anchors: anchors }, { onConflict: "user_id" });
+  if (error) {
+    if (/payday_anchors/.test(error.message)) throw new InputError("Aggiorna il database: esegui supabase/aggiornamento.sql in Supabase (SQL Editor)");
+    throw error;
+  }
   if (fd.get("quotaForm") === "1") {
     const ids = fd.getAll("quotaAccount").map(Number).filter(Number.isInteger);
     const all = await q<Row[]>(sb().from("accounts").select("id"));

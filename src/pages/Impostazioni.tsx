@@ -2,6 +2,8 @@ import { ChevronRight, Plus } from "lucide-react";
 import { combine, useAccounts, useBalances, useBase, useCategories } from "@/hooks";
 import { eur } from "@/lib/money";
 import { ACCOUNT_COLORS } from "@/lib/icon-keys";
+import { dayLabelLong } from "@/lib/dates";
+import { periodOf, periodRange } from "@/lib/period";
 import { IconBox } from "@/components/Icon";
 import { SheetTrigger } from "@/components/Sheet";
 import { AccountForm, CategoryForm, PaydayForm } from "@/components/forms";
@@ -13,7 +15,7 @@ import { HowItWorks } from "@/components/HowItWorks";
 import { ThemeCard } from "@/components/ThemeCard";
 
 export default function Impostazioni() {
-  const { settings, payday } = useBase();
+  const { settings, payday, today } = useBase();
   const qAcc = useAccounts();
   const qCat = useCategories();
   const qBal = useBalances();
@@ -57,7 +59,7 @@ export default function Impostazioni() {
         >
           <IconBox name="calendar-clock" />
           <span className="main">
-            <b>Stipendio il giorno {payday}</b>
+            <b>Prossimo stipendio il {dayLabelLong(periodRange(periodOf(today, payday), payday).nextPayday)}</b>
             <small>{quotaNames.length ? `Quota su: ${quotaNames.join(", ")}` : "Nessun conto scelto per la quota"}</small>
           </span>
           <ChevronRight size={18} className="muted" />

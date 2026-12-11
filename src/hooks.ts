@@ -1,7 +1,7 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import * as api from "./api";
 import { today as todayFn, type Month } from "./lib/dates";
-import { periodOf } from "./lib/period";
+import { periodOf, type Payday } from "./lib/period";
 
 export const useSettings = () => useQuery({ queryKey: ["settings"], queryFn: api.getSettings });
 export const useAccounts = () => useQuery({ queryKey: ["accounts"], queryFn: api.getAccounts });
@@ -10,7 +10,7 @@ export const useBalances = () => useQuery({ queryKey: ["balances"], queryFn: api
 export const usePlanned = () => useQuery({ queryKey: ["planned"], queryFn: api.getPlanned });
 export const useInvestments = () => useQuery({ queryKey: ["investments"], queryFn: api.getInvestments });
 
-export const usePeriod = (period: Month | undefined, payday: number | undefined) =>
+export const usePeriod = (period: Month | undefined, payday: Payday | undefined) =>
   useQuery({
     queryKey: ["period", period, payday],
     queryFn: () => api.getPeriod(period!, payday!),

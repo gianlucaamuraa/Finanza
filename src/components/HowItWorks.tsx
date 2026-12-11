@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Card } from "./Card";
+import { paydayDay, type Payday } from "@/lib/period";
 
 const Step = ({ n, title, children }: { n: number; title: string; children: ReactNode }) => (
   <li style={{ display: "flex", gap: 12, alignItems: "flex-start", padding: "10px 0", borderBottom: "1px solid var(--line)" }}>
@@ -20,12 +21,12 @@ const Step = ({ n, title, children }: { n: number; title: string; children: Reac
 );
 
 /** Il giro del mese in cinque passi. */
-export function HowItWorks({ payday }: { payday: number }) {
+export function HowItWorks({ payday }: { payday: Payday }) {
   return (
     <Card id="impostazioni-guida" title={<>Come funziona</>}>
       <ol style={{ listStyle: "none", margin: 0, padding: 0 }}>
         <Step n={1} title="Arriva lo stipendio">
-          In Movimenti aggiungi l'entrata con la data di accredito. Il mese va da uno stipendio al successivo: il tuo arriva il {payday}.
+          In Movimenti aggiungi l'entrata con la data di accredito. Il mese va da uno stipendio al successivo: il tuo arriva il {paydayDay(payday)}; se un mese cambia, scegli la data in Stipendio e quota.
         </Step>
         <Step n={2} title="Accetti la proposta">
           Si apre da sola: rate delle spese prevedibili, PAC e Stipendio personale, con conti e importi già pronti. Correggi se serve

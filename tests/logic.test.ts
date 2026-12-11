@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { eur, parseAmount, toInput } from "../src/lib/money";
-import { periodOf, periodRange } from "../src/lib/period";
+import { checkPaydays, periodOf, periodRange, withPaydays } from "../src/lib/period";
 import { dailyQuota, equalSplit, investmentYear, plannedAmount, plannedInfo } from "../src/lib/calc";
 
 describe("money", () => {
@@ -50,6 +50,31 @@ describe("period", () => {
   it("crosses year", () => {
     expect(periodRange("2027-01", 27).start).toBe("2026-12-27");
     expect(periodOf("2026-12-30", 27)).toBe("2027-01");
+  });
+  it("next payday chosen from the calendar (18 January)", () => {
+    // giorno 27, oggi 11 dicembre: mese in corso Dicembre (27 nov – 26 dic)
+    expect(checkPaydays(27, "2026-12", "2026-12-11", "2026-11-27", "2027-01-18")).toBeNull();
+    const s = withPaydays(27, "2026-12", "2026-11-27", "2027-01-18");
+    expect(s.anchors).toEqual([{ period: "2027-01", date: "2027-01-18" }]);
+    expect(periodRange("2026-12", s)).toEqual({ period: "2026-12", start: "2026-11-27", end: "2027-01-17", nextPayday: "2027-01-18" });
+    expect(periodOf("2026-12-30", s)).toBe("2026-12");
+    expect(periodOf("2027-01-18", s)).toBe("2027-01");
+    expect(periodRange("2027-02", s).start).toBe("2027-02-18");
+    // i mesi passati non cambiano
+    expect(periodRange("2026-11", s).start).toBe("2026-10-27");
+  });
+  it("fixes the last payday too", () => {
+    // giorno messo a 18 per sbaglio: Dicembre sarebbe 18 nov – 17 dic
+    const s = withPaydays(18, "2026-12", "2026-11-27", "2027-01-18");
+    expect(periodRange("2026-12", s)).toMatchObject({ start: "2026-11-27", nextPayday: "2027-01-18" });
+    expect(periodRange("2026-11", s).start).toBe("2026-10-18");
+    expect(periodOf("2026-11-26", s)).toBe("2026-11");
+  });
+  it("rejects bad payday dates", () => {
+    expect(checkPaydays(27, "2026-12", "2026-12-11", "2026-12-12", "2027-01-18")).toMatch(/futuro/);
+    expect(checkPaydays(27, "2026-12", "2026-12-11", "2026-11-27", "2026-12-10")).toMatch(/dopo oggi/);
+    expect(checkPaydays(27, "2026-12", "2026-12-11", "2026-10-20", "2026-12-20")).toMatch(/precedente/);
+    expect(checkPaydays(27, "2026-12", "2026-12-11", "2026-11-27", "2027-03-01")).toMatch(/massimo/);
   });
 });
 

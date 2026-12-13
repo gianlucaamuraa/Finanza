@@ -131,6 +131,9 @@ export default function SpesePrevedibili() {
   );
 }
 
+/** Importo senza simbolo dell'euro, per le righe compatte. */
+const n = (cents: number) => eur(cents, "auto").replace("€ ", "");
+
 /** Quanto versare (e quanto è già stato versato) ogni mese per tutte le spese prevedibili insieme. */
 function MonthlyCard({ months, current, planned, investments, accounts, showPast, onTogglePast }: {
   months: ReturnType<typeof monthsOverview>;
@@ -174,7 +177,14 @@ function MonthlyCard({ months, current, planned, investments, accounts, showPast
                       ))}
                     </em>
                   </span>
-                  <span className="num inst-amount">{eur(m.amount, 2)}</span>
+                  <span className="num inst-amount">
+                    {eur(m.amount, 2)}
+                    {m.paid > m.amount && (
+                      <small style={{ display: "block", fontSize: 11, fontWeight: 500, color: "var(--muted)" }} title="Previsto + versato in più = totale versato">
+                        {n(m.amount)} + {n(m.paid - m.amount)} = {n(m.paid)}
+                      </small>
+                    )}
+                  </span>
                   {done ? (
                     <span className="tag">Versato</span>
                   ) : m.paidCount > 0 ? (
